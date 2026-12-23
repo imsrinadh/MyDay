@@ -24,7 +24,7 @@ export function AudioProvider({ children, musicSrc = backgroundMusicUrl }) {
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [hasAudioError, setHasAudioError] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [musicVolume, setMusicVolumeState] = useState(0.38);
+  const [musicVolume, setMusicVolumeState] = useState(0.18);
   const [soundVolume, setSoundVolumeState] = useState(0.85);
   const [soundOverrideEnabled, setSoundOverrideEnabled] = useState(true);
 
@@ -199,6 +199,40 @@ export function AudioProvider({ children, musicSrc = backgroundMusicUrl }) {
       window.removeEventListener('keydown', handleFirstGesture);
     };
   }, [attemptStartMusic, musicAssetAvailable, musicPreferenceEnabled]);
+
+  // Stop playback when the user leaves the tab, minimizes, or navigates away
+  useEffect(() => {
+    const pauseOnLeave = () => {
+      clearFadeTimer();
+      clearDuckTimer();
+      duckMultiplierRef.current = 1;
+      isPlayingRef.current = false;
+      setIsMusicPlaying(false);
+      if (audioElementRef.current) {
+        audioElementRef.current.pause();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.hidden) {
+        pauseOnLeave();
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+    window.addEventListener('pagehide', pauseOnLeave);
+    window.addEventListener('beforeunload', pauseOnLeave);
+
+    return () => {
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+      window.removeEventListener('pagehide', pauseOnLeave);
+      window.removeEventListener('beforeunload', pauseOnLeave);
+    };
+  }, [clearDuckTimer, clearFadeTimer]);
 
   const toggleMusic = useCallback(() => {
     if (!musicPreferenceEnabled || !musicAssetAvailable) return;
