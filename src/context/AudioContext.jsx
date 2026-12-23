@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import backgroundMusicUrl from '../assets/audio/little-moments-background.mp3';
+import backgroundMusicUrl from '../assets/audio/little-moments-piano.wav';
 import { usePersonalization } from './PersonalizationContext';
 import { soundEngine } from '../utils/soundEngine';
 
