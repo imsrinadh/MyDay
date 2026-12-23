@@ -1,0 +1,173 @@
+.lm-letter__desk {
+  position: relative;
+  padding: var(--space-8) var(--space-3) var(--space-8);
+  text-align: center;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .lm-letter__desk {
+    padding: var(--space-6) var(--space-8);
+  }
+}
+
+.lm-letter__garland-left,
+.lm-letter__garland-right {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.42;
+  transform: scale(0.58);
+}
+
+.lm-letter__garland-left {
+  left: -30px;
+  bottom: -24px;
+  transform-origin: bottom left;
+}
+
+.lm-letter__garland-right {
+  right: -30px;
+  top: -28px;
+  transform-origin: top right;
+}
+
+@media (min-width: 768px) {
+  .lm-letter__garland-left {
+    left: 0;
+    bottom: 0;
+    opacity: 0.84;
+    transform: scale(0.98);
+  }
+
+  .lm-letter__garland-right {
+    right: 0;
+    top: 0;
+    opacity: 0.84;
+    transform: scale(0.98);
+  }
+}
+
+.lm-letter__eyebrow {
+  position: relative;
+  justify-content: center;
+  margin-bottom: var(--space-3);
+}
+
+.lm-letter__title {
+  position: relative;
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  margin-bottom: var(--space-5);
+}
+
+.lm-letter__sealed {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.lm-letter__envelope-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.lm-letter__envelope-svg {
+  max-width: min(100%, 380px);
+  height: auto;
+  filter: drop-shadow(0 22px 32px rgba(61, 44, 38, 0.12));
+}
+
+.lm-letter__addressed {
+  font-size: clamp(1.9rem, 3.3vw, 2.35rem);
+  color: var(--color-accent);
+}
+
+/* Opened Hinged Envelope Crest + Emerging Stationery */
+.lm-letter__opened-scene {
+  position: relative;
+  max-width: 680px;
+  margin-inline: auto;
+  padding-top: var(--space-2);
+}
+
+.lm-letter__opened-envelope-crest {
+  display: flex;
+  justify-content: center;
+  margin-bottom: -58px;
+  opacity: 0.94;
+}
+
+.lm-letter__stationery {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-8) var(--space-5);
+  text-align: left;
+  background-color: #fffdfa;
+  border: 1px solid var(--color-border-gold);
+  border-radius: var(--radius-md);
+  box-shadow:
+    var(--shadow-storybook),
+    inset 0 0 0 7px rgba(255, 252, 248, 0.8),
+    inset 0 0 0 8px rgba(196, 155, 98, 0.22);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 35px,
+    rgba(217, 155, 168, 0.16) 36px
+  );
+}
+
+@media (min-width: 640px) {
+  .lm-letter__stationery {
+    padding: var(--space-10) var(--space-10);
+  }
+}
+
+.lm-letter__stationery-ornament {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.lm-letter__salutation {
+  font-size: clamp(1.85rem, 3.2vw, 2.3rem);
+  color: var(--color-accent);
+  margin-bottom: var(--space-4);
+  padding-right: var(--space-10);
+}
+
+.lm-letter__paragraphs {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lm-letter__paragraph {
+  font-family: var(--font-handwritten);
+  font-size: clamp(1.42rem, 2.4vw, 1.66rem);
+  line-height: 1.52;
+  color: var(--color-ink);
+}
+
+.lm-letter__closing {
+  margin-top: var(--space-6);
+  font-size: clamp(1.68rem, 2.9vw, 2.05rem);
+  color: var(--color-accent);
+}
+
+.lm-letter__memories-wrap {
+  margin-top: var(--space-8);
+}
+
+.lm-letter__divider {
+  margin-bottom: var(--space-6);
+}
+
+.lm-letter__actions {
+  margin-top: var(--space-8);
+  display: flex;
+  justify-content: center;
+}

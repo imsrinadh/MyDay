@@ -1,0 +1,88 @@
+.lm-stage-progress {
+  width: 100%;
+}
+
+.lm-stage-progress__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .lm-stage-progress__list {
+    gap: var(--space-2);
+  }
+}
+
+.lm-stage-progress__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 32px;
+  padding: 0.25rem 0.68rem;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(176, 105, 120, 0.18);
+  background: rgba(255, 253, 250, 0.9);
+  font-size: 0.72rem;
+  color: var(--color-ink-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-editorial),
+    border-color var(--duration-fast) var(--ease-editorial),
+    color var(--duration-fast) var(--ease-editorial),
+    box-shadow var(--duration-fast) var(--ease-editorial);
+}
+
+@media (min-width: 768px) {
+  .lm-stage-progress__btn {
+    min-height: 36px;
+    padding: 0.3rem 0.8rem;
+    font-size: var(--text-xs);
+  }
+}
+
+.lm-stage-progress__btn:not(:disabled):hover {
+  border-color: var(--color-border-accent);
+  color: var(--color-ink);
+}
+
+.lm-stage-progress__btn:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+
+.lm-stage-progress__btn--current {
+  background: linear-gradient(180deg, #fff8f8 0%, #f7e4e5 100%);
+  border-color: var(--color-border-gold);
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow:
+    0 3px 10px rgba(176, 105, 120, 0.18),
+    inset 0 1px 0 rgba(255, 250, 240, 0.9);
+}
+
+.lm-stage-progress__btn--done {
+  background-color: var(--color-surface-warm);
+  border-color: rgba(176, 105, 120, 0.3);
+  color: var(--color-ink-secondary);
+}
+
+.lm-stage-progress__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  border: 1px solid rgba(176, 105, 120, 0.32);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  color: var(--color-accent);
+}
+
+.lm-stage-progress__title {
+  white-space: nowrap;
+}

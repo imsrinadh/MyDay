@@ -1,0 +1,38 @@
+.lm-personalize-main {
+  padding-bottom: var(--space-16);
+}
+
+.lm-personalize-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* Unified sunlit keepsake invitation desk folio */
+.lm-personalize-workspace__form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 253, 250, 0.94) 0%, rgba(253, 247, 240, 0.92) 100%);
+  border: 1px solid rgba(176, 105, 120, 0.24);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    var(--shadow-storybook),
+    inset 0 0 0 6px rgba(255, 252, 248, 0.62);
+  overflow: hidden;
+}
+
+.lm-personalize-workspace__preview {
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .lm-personalize-workspace {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.92fr);
+    gap: var(--space-10);
+  }
+}

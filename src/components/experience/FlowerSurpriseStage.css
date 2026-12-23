@@ -1,0 +1,190 @@
+.lm-flower__conservatory {
+  position: relative;
+  padding: var(--space-6) var(--space-3) var(--space-8);
+  text-align: center;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .lm-flower__conservatory {
+    padding: var(--space-6) var(--space-8);
+  }
+}
+
+.lm-flower__garland-left,
+.lm-flower__garland-right {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.42;
+  transform: scale(0.58);
+}
+
+.lm-flower__garland-left {
+  left: -30px;
+  bottom: -24px;
+  transform-origin: bottom left;
+}
+
+.lm-flower__garland-right {
+  right: -30px;
+  top: -28px;
+  transform-origin: top right;
+}
+
+@media (min-width: 768px) {
+  .lm-flower__garland-left {
+    left: 4%;
+    bottom: 2%;
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+
+  .lm-flower__garland-right {
+    right: 4%;
+    top: 2%;
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+}
+
+.lm-flower__butterfly-a,
+.lm-flower__butterfly-b {
+  position: absolute;
+  pointer-events: none;
+}
+
+.lm-flower__butterfly-a {
+  top: 18%;
+  left: 6%;
+}
+
+.lm-flower__butterfly-b {
+  top: 28%;
+  right: 8%;
+}
+
+.lm-flower__petals-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lm-flower__petal-svg {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+}
+
+.lm-flower__eyebrow {
+  position: relative;
+  justify-content: center;
+  margin-bottom: var(--space-3);
+}
+
+.lm-flower__title {
+  position: relative;
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  margin-bottom: var(--space-2);
+}
+
+.lm-flower__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-inline: auto;
+}
+
+.lm-flower__pollen-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lm-flower__pollen-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf8 0%, #e5c396 80%);
+  box-shadow: 0 0 8px rgba(229, 195, 150, 0.75);
+}
+
+.lm-flower__arch-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(92%, 520px);
+  height: 410px;
+  transform: translate(-50%, -50%);
+  border-radius: 260px 260px 24px 24px;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    rgba(255, 253, 250, 0.92) 0%,
+    rgba(247, 228, 229, 0.42) 65%,
+    transparent 100%
+  );
+  border: 1px solid rgba(176, 105, 120, 0.18);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (min-width: 600px) {
+  .lm-flower__stage {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+}
+
+.lm-flower__bouquet-svg {
+  position: relative;
+  z-index: 1;
+  max-width: min(100%, 450px);
+  height: auto;
+  filter: drop-shadow(0 18px 34px rgba(176, 105, 120, 0.14));
+}
+
+.lm-flower__cameo {
+  width: 112px;
+  height: 112px;
+  padding: 6px;
+  background: linear-gradient(145deg, #fffdf9 0%, #fbf0e3 100%);
+  border: 1px solid rgba(176, 105, 120, 0.44);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-storybook);
+}
+
+@media (min-width: 600px) {
+  .lm-flower__cameo {
+    margin-left: -46px;
+    margin-bottom: 24px;
+  }
+}
+
+.lm-flower__cameo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-full);
+}
+
+.lm-flower__message {
+  position: relative;
+  max-width: 34ch;
+  margin: var(--space-3) auto 0;
+  font-size: clamp(1.58rem, 3.1vw, 2.1rem);
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.lm-flower__actions {
+  position: relative;
+  margin-top: var(--space-5);
+  display: flex;
+  justify-content: center;
+}
