@@ -54,12 +54,7 @@ describe('Phase 2 & 3 — Audio & Sound Preference Controls', () => {
     renderAtPersonalize();
     enterExperience({ disableSound: false, disableMusic: false });
 
-    const musicBtn = screen.getByRole('button', {
-      name: /Play background music/i,
-    });
-    expect(screen.getByText('Play music')).toBeInTheDocument();
-
-    fireEvent.click(musicBtn);
+    // Background music starts automatically upon entering the experience
     expect(playMock).toHaveBeenCalledTimes(1);
     expect(await screen.findByText('Pause music')).toBeInTheDocument();
 
@@ -78,11 +73,12 @@ describe('Phase 2 & 3 — Audio & Sound Preference Controls', () => {
     );
     expect(playMock).toHaveBeenCalledTimes(2);
 
-    // Pause music cleanly
+    // Pause music cleanly and verify it stays paused
     fireEvent.click(
       screen.getByRole('button', { name: /Pause background music/i })
     );
     expect(pauseMock).toHaveBeenCalled();
+    expect(await screen.findByText('Play music')).toBeInTheDocument();
 
     // Advance to Stage 5 and open the gift box -> triggers the pop sound too
     fireEvent.click(screen.getByRole('button', { name: /Skip challenge for accessibility/i }));

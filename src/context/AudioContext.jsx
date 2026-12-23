@@ -32,6 +32,8 @@ export function AudioProvider({ children, musicSrc = backgroundMusicUrl }) {
   const fadeTimerRef = useRef(null);
   const duckTimerRef = useRef(null);
   const duckMultiplierRef = useRef(1);
+  const userPausedRef = useRef(false);
+  const isPlayingRef = useRef(false);
   const musicAssetAvailable = Boolean(musicSrc) && !hasAudioError;
 
   const clearFadeTimer = useCallback(() => {
@@ -103,10 +105,14 @@ export function AudioProvider({ children, musicSrc = backgroundMusicUrl }) {
   // Stop playback automatically if creator preference disables music
   useEffect(() => {
     if (!musicPreferenceEnabled && audioElementRef.current) {
+      clearFadeTimer();
+      clearDuckTimer();
+      duckMultiplierRef.current = 1;
+      isPlayingRef.current = false;
       audioElementRef.current.pause();
       setIsMusicPlaying(false);
     }
-  }, [musicPreferenceEnabled]);
+  }, [clearDuckTimer, clearFadeTimer, musicPreferenceEnabled]);
 
   useEffect(() => {
     return () => {
@@ -138,6 +144,62 @@ export function AudioProvider({ children, musicSrc = backgroundMusicUrl }) {
     [clearFadeTimer, getTargetVolume]
   );
 
+  const attemptStartMusic = useCallback(() => {
+    if (!musicPreferenceEnabled || !musicAssetAvailable || userPausedRef.current) {
+      return;
+    }
+
+    const audio = audioElementRef.current;
+    if (!audio || isPlayingRef.current) return;
+
+    try {
+      const playResult = audio.play();
+      if (playResult && typeof playResult.then === 'function') {
+        playResult
+          .then(() => {
+            if (!userPausedRef.current) {
+              isPlayingRef.current = true;
+              setIsMusicPlaying(true);
+              fadeInMusic(audio);
+            }
+          })
+          .catch(() => {
+            isPlayingRef.current = false;
+            setIsMusicPlaying(false);
+          });
+      } else {
+        isPlayingRef.current = true;
+        setIsMusicPlaying(true);
+        fadeInMusic(audio);
+      }
+    } catch {
+      isPlayingRef.current = false;
+      setIsMusicPlaying(false);
+    }
+  }, [fadeInMusic, musicAssetAvailable, musicPreferenceEnabled]);
+
+  // Auto-start background music when entering the experience, with a one-time
+  // gesture unlock fallback if the browser blocks autoplay on initial mount.
+  useEffect(() => {
+    if (!musicPreferenceEnabled || !musicAssetAvailable) return undefined;
+
+    attemptStartMusic();
+
+    const handleFirstGesture = () => {
+      if (!isPlayingRef.current && !userPausedRef.current) {
+        attemptStartMusic();
+      }
+    };
+
+    window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+    window.addEventListener('keydown', handleFirstGesture, { passive: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+  }, [attemptStartMusic, musicAssetAvailable, musicPreferenceEnabled]);
+
   const toggleMusic = useCallback(() => {
     if (!musicPreferenceEnabled || !musicAssetAvailable) return;
 
@@ -145,37 +207,32 @@ export function AudioProvider({ children, musicSrc = backgroundMusicUrl }) {
     if (!audio) return;
 
     if (isMusicPlaying) {
+      userPausedRef.current = true;
+      isPlayingRef.current = false;
       clearFadeTimer();
       clearDuckTimer();
       duckMultiplierRef.current = 1;
       audio.pause();
       setIsMusicPlaying(false);
     } else {
-      try {
-        const playResult = audio.play();
-        if (playResult && typeof playResult.then === 'function') {
-          playResult
-            .then(() => {
-              setIsMusicPlaying(true);
-              fadeInMusic(audio);
-            })
-            .catch(() => {
-              setIsMusicPlaying(false);
-            });
-        } else {
-          setIsMusicPlaying(true);
-          fadeInMusic(audio);
-        }
-      } catch {
-        setIsMusicPlaying(false);
-      }
+      userPausedRef.current = false;
+      attemptStartMusic();
     }
-  }, [clearDuckTimer, clearFadeTimer, fadeInMusic, isMusicPlaying, musicAssetAvailable, musicPreferenceEnabled]);
+  }, [
+    attemptStartMusic,
+    clearDuckTimer,
+    clearFadeTimer,
+    isMusicPlaying,
+    musicAssetAvailable,
+    musicPreferenceEnabled,
+  ]);
 
   const stopMusic = useCallback(() => {
     clearFadeTimer();
     clearDuckTimer();
     duckMultiplierRef.current = 1;
+    userPausedRef.current = false;
+    isPlayingRef.current = false;
     setIsMusicPlaying(false);
     if (audioElementRef.current) {
       audioElementRef.current.pause();
