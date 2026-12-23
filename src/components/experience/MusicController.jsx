@@ -23,8 +23,14 @@ export function MusicController() {
     );
   }
 
+  const isActivelyAudible = isMusicPlaying && !isMuted && musicVolume > 0;
+
   return (
-    <div className="lm-music-ctrl" role="region" aria-label="Background music controls">
+    <div
+      className={`lm-music-ctrl ${isActivelyAudible ? 'lm-music-ctrl--playing' : ''}`}
+      role="region"
+      aria-label="Background music controls"
+    >
       <button
         type="button"
         onClick={toggleMusic}
@@ -35,8 +41,8 @@ export function MusicController() {
         title={
           musicAssetAvailable
             ? isMusicPlaying
-              ? 'Pause Little Moments Birthday Waltz'
-              : 'Play Little Moments Birthday Waltz'
+              ? 'Pause background music'
+              : 'Play background music'
             : 'Background music file unavailable'
         }
       >
@@ -48,6 +54,13 @@ export function MusicController() {
               ? 'Pause music'
               : 'Play music'}
         </span>
+        {isActivelyAudible && (
+          <span className="lm-music-ctrl__bars" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+        )}
       </button>
 
       <button

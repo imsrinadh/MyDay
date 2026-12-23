@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import birthdayWaltzUrl from '../assets/audio/little-moments-birthday-waltz.wav';
+import backgroundMusicUrl from '../assets/audio/little-moments-background.mp3';
 import { usePersonalization } from './PersonalizationContext';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -9,13 +9,14 @@ const AudioContext = createContext(null);
  * Centralized audio state shared across all five recipient stages.
  *
  * Music asset:
- * - Uses bundled original instrumental `little-moments-birthday-waltz.wav` by default.
+ * - Uses bundled background track `little-moments-background.mp3` by default.
+ * - Balances music bed volume against SFX with smooth fade-in and subtle ducking.
  * - Maintains independent musicVolume, soundVolume, mute state, and playback state
  *   across stage transitions without restarting playback.
  * - Starts music only on user interaction (respecting browser autoplay policies)
- *   and cleans up audio elements and Web Audio contexts on unmount.
+ *   and cleans up audio elements, fade timers, and Web Audio contexts on unmount.
  */
-export function AudioProvider({ children, musicSrc = birthdayWaltzUrl }) {
+export function AudioProvider({ children, musicSrc = backgroundMusicUrl }) {
   const { draft } = usePersonalization();
   const musicPreferenceEnabled = Boolean(draft.preferences.backgroundMusic);
   const soundPreferenceEnabled = Boolean(draft.preferences.soundEffects);
@@ -23,12 +24,34 @@ export function AudioProvider({ children, musicSrc = birthdayWaltzUrl }) {
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [hasAudioError, setHasAudioError] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [musicVolume, setMusicVolumeState] = useState(0.55);
-  const [soundVolume, setSoundVolumeState] = useState(0.75);
+  const [musicVolume, setMusicVolumeState] = useState(0.38);
+  const [soundVolume, setSoundVolumeState] = useState(0.85);
   const [soundOverrideEnabled, setSoundOverrideEnabled] = useState(true);
 
   const audioElementRef = useRef(null);
+  const fadeTimerRef = useRef(null);
+  const duckTimerRef = useRef(null);
+  const duckMultiplierRef = useRef(1);
   const musicAssetAvailable = Boolean(musicSrc) && !hasAudioError;
+
+  const clearFadeTimer = useCallback(() => {
+    if (fadeTimerRef.current) {
+      clearInterval(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
+  }, []);
+
+  const clearDuckTimer = useCallback(() => {
+    if (duckTimerRef.current) {
+      clearTimeout(duckTimerRef.current);
+      duckTimerRef.current = null;
+    }
+  }, []);
+
+  const getTargetVolume = useCallback(
+    () => (isMuted ? 0 : Math.min(1, Math.max(0, musicVolume * duckMultiplierRef.current))),
+    [isMuted, musicVolume]
+  );
 
   useEffect(() => {
     setHasAudioError(false);
@@ -60,6 +83,8 @@ export function AudioProvider({ children, musicSrc = birthdayWaltzUrl }) {
     audioElementRef.current = audio;
 
     return () => {
+      clearFadeTimer();
+      clearDuckTimer();
       audio.removeEventListener('error', handleError);
       audio.removeEventListener('ended', handleEnded);
       audio.pause();
@@ -67,13 +92,13 @@ export function AudioProvider({ children, musicSrc = birthdayWaltzUrl }) {
       audioElementRef.current = null;
       setIsMusicPlaying(false);
     };
-  }, [musicSrc]);
+  }, [clearDuckTimer, clearFadeTimer, musicSrc]);
 
   useEffect(() => {
     if (audioElementRef.current) {
-      audioElementRef.current.volume = isMuted ? 0 : musicVolume;
+      audioElementRef.current.volume = getTargetVolume();
     }
-  }, [musicVolume, isMuted]);
+  }, [getTargetVolume]);
 
   // Stop playback automatically if creator preference disables music
   useEffect(() => {
@@ -89,6 +114,30 @@ export function AudioProvider({ children, musicSrc = birthdayWaltzUrl }) {
     };
   }, []);
 
+  const fadeInMusic = useCallback(
+    (audio) => {
+      clearFadeTimer();
+      const target = getTargetVolume();
+      if (target <= 0) {
+        audio.volume = 0;
+        return;
+      }
+      const steps = 12;
+      let step = 0;
+      audio.volume = Math.min(target, target * 0.15);
+      fadeTimerRef.current = setInterval(() => {
+        step += 1;
+        const nextTarget = getTargetVolume();
+        const ratio = Math.min(1, step / steps);
+        audio.volume = nextTarget * ratio;
+        if (step >= steps) {
+          clearFadeTimer();
+        }
+      }, 50);
+    },
+    [clearFadeTimer, getTargetVolume]
+  );
+
   const toggleMusic = useCallback(() => {
     if (!musicPreferenceEnabled || !musicAssetAvailable) return;
 
@@ -96,6 +145,9 @@ export function AudioProvider({ children, musicSrc = birthdayWaltzUrl }) {
     if (!audio) return;
 
     if (isMusicPlaying) {
+      clearFadeTimer();
+      clearDuckTimer();
+      duckMultiplierRef.current = 1;
       audio.pause();
       setIsMusicPlaying(false);
     } else {
@@ -105,26 +157,31 @@ export function AudioProvider({ children, musicSrc = birthdayWaltzUrl }) {
           playResult
             .then(() => {
               setIsMusicPlaying(true);
+              fadeInMusic(audio);
             })
             .catch(() => {
               setIsMusicPlaying(false);
             });
         } else {
           setIsMusicPlaying(true);
+          fadeInMusic(audio);
         }
       } catch {
         setIsMusicPlaying(false);
       }
     }
-  }, [isMusicPlaying, musicAssetAvailable, musicPreferenceEnabled]);
+  }, [clearDuckTimer, clearFadeTimer, fadeInMusic, isMusicPlaying, musicAssetAvailable, musicPreferenceEnabled]);
 
   const stopMusic = useCallback(() => {
+    clearFadeTimer();
+    clearDuckTimer();
+    duckMultiplierRef.current = 1;
     setIsMusicPlaying(false);
     if (audioElementRef.current) {
       audioElementRef.current.pause();
       audioElementRef.current.currentTime = 0;
     }
-  }, []);
+  }, [clearDuckTimer, clearFadeTimer]);
 
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => !prev);
@@ -160,13 +217,28 @@ export function AudioProvider({ children, musicSrc = birthdayWaltzUrl }) {
 
   const playSound = useCallback(
     (soundKey) => {
-      return soundEngine.play(soundKey, {
+      const played = soundEngine.play(soundKey, {
         enabled: effectiveSoundEnabled,
         muted: isMuted,
         volume: soundVolume,
       });
+
+      if (played && isMusicPlaying && !isMuted && audioElementRef.current) {
+        clearDuckTimer();
+        duckMultiplierRef.current = 0.65;
+        audioElementRef.current.volume = Math.min(1, Math.max(0, musicVolume * 0.65));
+        duckTimerRef.current = setTimeout(() => {
+          duckMultiplierRef.current = 1;
+          if (audioElementRef.current && !isMuted) {
+            audioElementRef.current.volume = musicVolume;
+          }
+          duckTimerRef.current = null;
+        }, 550);
+      }
+
+      return played;
     },
-    [effectiveSoundEnabled, isMuted, soundVolume]
+    [clearDuckTimer, effectiveSoundEnabled, isMusicPlaying, isMuted, musicVolume, soundVolume]
   );
 
   return (
